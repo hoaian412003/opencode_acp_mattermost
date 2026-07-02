@@ -12,6 +12,11 @@ export interface SessionState extends Session {
   process: ChildProcessWithoutNullStreams;
   buffer: string;
   lastMessageId?: string;
+  /** Post id (or root id) the current exchange's streamed reply is threaded under. */
+  rootId?: string;
+  lastActivityAt: number;
+  /** The ACP-protocol session id returned by `session/new`, set once the handshake completes. */
+  acpSessionId?: string;
 }
 
 /** 1:1 mapping of a Mattermost channel to its ACP session. */

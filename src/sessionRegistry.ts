@@ -24,6 +24,15 @@ export class SessionRegistry {
     return this.sessions.values();
   }
 
+  findBySessionId(sessionId: string): SessionState | undefined {
+    for (const session of this.sessions.values()) {
+      if (session.sessionId === sessionId) {
+        return session;
+      }
+    }
+    return undefined;
+  }
+
   get size(): number {
     return this.sessions.size;
   }

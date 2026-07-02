@@ -28,30 +28,30 @@
 
 ## Phase 4 — Streaming & Routing
 
-- [ ] Implement `StreamProcessor`
-  - [ ] Token buffer with configurable flush interval (200–500ms)
-  - [ ] Debounced Mattermost message updates
-  - [ ] Final flush on `done` / `error`
-- [ ] Implement `MessageRouter`
-  - [ ] Webhook endpoint (Express route)
-  - [ ] Resolve `channelId` → get/create ACP session
-  - [ ] Forward message text to ACP stdin
-  - [ ] Deduplicate (Mattermost `id` / timestamp check)
+- [x] Implement `StreamProcessor`
+  - [x] Token buffer with configurable flush interval (200–500ms)
+  - [x] Debounced Mattermost message updates
+  - [x] Final flush on `done` / `error`
+- [x] Implement `MessageRouter`
+  - [x] ~~Webhook endpoint (Express route)~~ — ingestion is the bot-token WebSocket listener from Phase 0, not a webhook; `MessageRouter` consumes its mention events directly
+  - [x] Resolve `channelId` → get/create ACP session
+  - [x] Forward message text to ACP stdin
+  - [x] Deduplicate (Mattermost `id` / timestamp check)
 
 ## Phase 5 — Reliability & Observability
 
-- [ ] Structured logging (pino or winston)
-- [ ] Health-check endpoint
-- [ ] Backpressure handling (ACP stdout buffer monitoring)
-- [ ] Metrics: active sessions, messages processed, error rate
+- [x] Structured logging (pino or winston)
+- [x] Health-check endpoint
+- [x] Backpressure handling (ACP stdout buffer monitoring)
+- [x] Metrics: active sessions, messages processed, error rate
 
 ## Phase 6 — Hardening
 
-- [ ] Rate limiting on webhook endpoint
-- [ ] Timeout enforcement per session
-- [ ] Session cleanup / idle timeout
-- [ ] Graceful shutdown draining all sessions
-- [ ] Integration test with mocked Mattermost & ACP
+- [x] ~~Rate limiting on webhook endpoint~~ — per-channel rate limiting in `MessageRouter` (no webhook endpoint exists; see Phase 4 note)
+- [x] Timeout enforcement per session
+- [x] Session cleanup / idle timeout
+- [x] Graceful shutdown draining all sessions
+- [x] Integration test with mocked Mattermost & ACP
 
 ## Future
 
