@@ -43,8 +43,25 @@ export class MattermostClient {
     return this.request<MattermostUser>("/users/me");
   }
 
-  /** Creates a post. Pass rootId to reply within an existing thread. */
-  createPost(channelId: string, message: string, rootId?: string): Promise<MattermostPost> {
+  /** Posts a new top-level message to a channel. */
+  send(channelId: string, message: string): Promise<MattermostPost> {
+    return this.createPost(channelId, message);
+  }
+
+  /** Replies within an existing thread. */
+  reply(channelId: string, message: string, rootId: string): Promise<MattermostPost> {
+    return this.createPost(channelId, message, rootId);
+  }
+
+  /** Edits the message of an existing post. */
+  edit(postId: string, message: string): Promise<MattermostPost> {
+    return this.request<MattermostPost>(`/posts/${postId}/patch`, {
+      method: "PUT",
+      body: JSON.stringify({ message }),
+    });
+  }
+
+  private createPost(channelId: string, message: string, rootId?: string): Promise<MattermostPost> {
     return this.request<MattermostPost>("/posts", {
       method: "POST",
       body: JSON.stringify({

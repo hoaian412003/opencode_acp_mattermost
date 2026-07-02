@@ -11,4 +11,5 @@ function required(name: string): string {
 export const config = {
   mattermostUrl: required("MATTERMOST_URL").replace(/\/+$/, ""),
   botToken: required("MATTERMOST_BOT_TOKEN"),
+  claudeAgentAcpBin: process.env.CLAUDE_AGENT_ACP_BIN ?? "claude-agent-acp",
 };

@@ -17,7 +17,7 @@ async function main(): Promise<void> {
     logger.info({ channelId: post.channel_id, postId: post.id }, "mention received");
     const reply = generateReply(post.message);
     client
-      .createPost(post.channel_id, reply, post.root_id || post.id)
+      .reply(post.channel_id, reply, post.root_id || post.id)
       .catch((err) => logger.error({ err }, "failed to send reply"));
   });
 

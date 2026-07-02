@@ -11,20 +11,20 @@
 
 ## Phase 2 — ACP Integration
 
-- [ ] Implement `ACPProcessManager`
-  - [ ] Spawn `claude-agent-acp` (from `@agentclientprotocol/claude-agent-acp`) via `child_process.spawn`
-  - [ ] Pipe stdout/stderr and attach line-based NDJSON parser
-  - [ ] Write messages to stdin
-  - [ ] Handle process exit / crash → auto-restart with same sessionId
-  - [ ] Graceful shutdown (SIGTERM → SIGKILL timeout)
+- [x] Implement `ACPProcessManager`
+  - [x] Spawn `claude-agent-acp` (from `@agentclientprotocol/claude-agent-acp`) via `child_process.spawn`
+  - [x] Pipe stdout/stderr and attach line-based NDJSON parser
+  - [x] Write messages to stdin
+  - [x] Handle process exit / crash → auto-restart with same sessionId
+  - [x] Graceful shutdown (SIGTERM → SIGKILL timeout)
 
 ## Phase 3 — Mattermost Integration
 
-- [ ] Implement `MattermostClient`
-  - [ ] POST new message to channel
-  - [ ] PUT update existing message (edit)
-  - [ ] Reply in thread (pass `root_id`)
-  - [ ] Expose `send`, `edit`, `reply` methods
+- [x] Implement `MattermostClient`
+  - [x] POST new message to channel
+  - [x] PUT update existing message (edit)
+  - [x] Reply in thread (pass `root_id`)
+  - [x] Expose `send`, `edit`, `reply` methods
 
 ## Phase 4 — Streaming & Routing
 
