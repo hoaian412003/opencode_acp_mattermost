@@ -1,11 +1,11 @@
 # ACP ↔ Mattermost Bridge
 
-Real-time bridge connecting Mattermost channels to OpenCode ACP sessions.
+Real-time bridge connecting Mattermost channels to Claude Code ACP sessions.
 
 ## Architecture
 
 ```
-Mattermost Channel  ⇄  Node.js Gateway  ⇄  ACP Session (OpenCode)
+Mattermost Channel  ⇄  Node.js Gateway  ⇄  ACP Session (Claude Code)
 ```
 
 Each Mattermost channel maps 1:1 to an isolated ACP session. Messages from the channel are streamed into the session, and responses are streamed back in real-time.
@@ -22,7 +22,7 @@ Each Mattermost channel maps 1:1 to an isolated ACP session. Messages from the c
 
 | Module | Responsibility |
 |---|---|
-| `ACPProcessManager` | Spawn/manage `opencode acp` child processes per session |
+| `ACPProcessManager` | Spawn/manage `claude-agent-acp` child processes per session |
 | `MattermostClient` | Send, edit, and reply to Mattermost messages |
 | `SessionRegistry` | In-memory map: `channelId → { sessionId, process, buffer, lastMessageId }` |
 | `MessageRouter` | Listen for Mattermost events, resolve session, forward to ACP stdin |
@@ -33,8 +33,9 @@ Each Mattermost channel maps 1:1 to an isolated ACP session. Messages from the c
 
 ### Prerequisites
 
-- Node.js 18+
-- OpenCode CLI (`opencode acp`)
+- Node.js 22+
+- [`@agentclientprotocol/claude-agent-acp`](https://github.com/agentclientprotocol/claude-agent-acp) (`claude-agent-acp` CLI, wraps the Claude Agent SDK)
+- Anthropic API key (or a logged-in Claude Code session for OAuth credentials)
 - Mattermost webhook URL or bot token
 
 ### Installation
@@ -43,6 +44,7 @@ Each Mattermost channel maps 1:1 to an isolated ACP session. Messages from the c
 git clone <repo>
 cd acp-mattermost-bridge
 npm install
+npm install -g @agentclientprotocol/claude-agent-acp
 ```
 
 ### Configuration
@@ -51,7 +53,8 @@ npm install
 MATTERMOST_URL=https://your-mattermost.example.com
 MATTERMOST_BOT_TOKEN=your-bot-token
 MATTERMOST_WEBHOOK_SECRET=your-webhook-secret
-OPENCODE_BIN=opencode
+ANTHROPIC_API_KEY=your-anthropic-api-key
+CLAUDE_AGENT_ACP_BIN=claude-agent-acp
 ```
 
 ### Usage
@@ -65,7 +68,7 @@ npm run build && npm start
 1. User sends message in Mattermost channel
 2. Gateway receives event (webhook or RTM)
 3. `MessageRouter` resolves `channelId` → looks up session in `SessionRegistry`
-4. If no session exists, `ACPProcessManager` spawns `opencode acp` and registers it
+4. If no session exists, `ACPProcessManager` spawns `claude-agent-acp` and registers it
 5. Message is written to ACP process `stdin`
 6. ACP emits NDJSON events on `stdout`
 7. `EventNormalizer` parses each event line

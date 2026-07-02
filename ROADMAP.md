@@ -4,15 +4,15 @@
 
 ## Phase 1 — Foundation
 
-- [ ] Initialize Node.js + TypeScript project (tsconfig, package.json, ESLint)
-- [ ] Define shared types (`Session`, `ACPEvent`, `ChannelMapping`)
-- [ ] Implement `SessionRegistry` — in-memory `Map<channelId, SessionState>`
-- [ ] Implement `EventNormalizer` — parse ACP NDJSON lines into typed events
+- [x] Initialize Node.js + TypeScript project (tsconfig, package.json, ESLint)
+- [x] Define shared types (`Session`, `ACPEvent`, `ChannelMapping`)
+- [x] Implement `SessionRegistry` — in-memory `Map<channelId, SessionState>`
+- [x] Implement `EventNormalizer` — parse ACP NDJSON lines into typed events
 
 ## Phase 2 — ACP Integration
 
 - [ ] Implement `ACPProcessManager`
-  - [ ] Spawn `opencode acp` via `child_process.spawn`
+  - [ ] Spawn `claude-agent-acp` (from `@agentclientprotocol/claude-agent-acp`) via `child_process.spawn`
   - [ ] Pipe stdout/stderr and attach line-based NDJSON parser
   - [ ] Write messages to stdin
   - [ ] Handle process exit / crash → auto-restart with same sessionId
