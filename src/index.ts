@@ -1,4 +1,4 @@
-import { ACPProcessManager } from "./acpProcessManager.js";
+import { ClaudeAgentSessionManager } from "./claudeAgentSessionManager.js";
 import { config } from "./config.js";
 import { startHealthServer } from "./healthServer.js";
 import { logger } from "./logger.js";
@@ -15,30 +15,30 @@ async function main(): Promise<void> {
 
   const registry = new SessionRegistry();
   const streamProcessor = new StreamProcessor(client);
-  const acpManager = new ACPProcessManager(registry, (event) => {
+  const agentManager = new ClaudeAgentSessionManager(registry, (event) => {
     const session = registry.findBySessionId(event.sessionId);
     if (!session) {
-      logger.warn({ event }, "received ACP event for unknown session");
+      logger.warn({ event }, "received agent event for unknown session");
       return;
     }
     streamProcessor.handleEvent(session, event);
   });
-  const router = new MessageRouter(acpManager);
+  const router = new MessageRouter(agentManager);
 
   const listener = new MattermostWsListener(me.id, (post) => {
     logger.info({ channelId: post.channel_id, postId: post.id }, "mention received");
-    router.route(post).catch((err) => logger.error({ err }, "failed to route message to ACP"));
+    router.route(post).catch((err) => logger.error({ err }, "failed to route message to agent"));
   });
   listener.connect();
 
-  acpManager.startIdleSweeper();
+  agentManager.startIdleSweeper();
   const healthServer = startHealthServer(registry, config.port);
 
   const shutdown = async (signal: string): Promise<void> => {
     logger.info({ signal }, "shutting down");
-    acpManager.stopIdleSweeper();
+    agentManager.stopIdleSweeper();
     healthServer.close();
-    await acpManager.shutdownAll();
+    await agentManager.shutdownAll();
     process.exit(0);
   };
   process.on("SIGINT", () => void shutdown("SIGINT"));

@@ -1,25 +1,24 @@
-import type { ChildProcessWithoutNullStreams } from "node:child_process";
-
-/** Metadata identifying a single ACP session bound to a Mattermost channel. */
+/** Metadata identifying a single Claude Agent SDK session bound to a Mattermost channel. */
 export interface Session {
   sessionId: string;
   channelId: string;
   createdAt: number;
 }
 
-/** Runtime record held by SessionRegistry: a Session plus its live process and stream state. */
+/** Runtime record held by SessionRegistry: a Session plus its live stream state. */
 export interface SessionState extends Session {
-  process: ChildProcessWithoutNullStreams;
   buffer: string;
   lastMessageId?: string;
   /** Post id (or root id) the current exchange's streamed reply is threaded under. */
   rootId?: string;
   lastActivityAt: number;
-  /** The ACP-protocol session id returned by `session/new`, set once the handshake completes. */
-  acpSessionId?: string;
+  /** The Claude Agent SDK session id, set once the first turn completes; passed as `resume` on later turns. */
+  claudeSessionId?: string;
+  /** Aborts the in-flight `query()` call for this channel, if any. */
+  abortController?: AbortController;
 }
 
-/** 1:1 mapping of a Mattermost channel to its ACP session. */
+/** 1:1 mapping of a Mattermost channel to its Claude Agent SDK session. */
 export interface ChannelMapping {
   channelId: string;
   sessionId: string;
@@ -56,5 +55,5 @@ export interface ErrorEvent {
   message: string;
 }
 
-/** Typed union of ACP NDJSON events, as parsed by EventNormalizer. */
-export type ACPEvent = TokenEvent | ToolCallEvent | ToolResultEvent | DoneEvent | ErrorEvent;
+/** Typed union of internal events, as parsed by EventNormalizer from Claude Agent SDK messages. */
+export type AgentEvent = TokenEvent | ToolCallEvent | ToolResultEvent | DoneEvent | ErrorEvent;

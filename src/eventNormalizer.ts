@@ -1,59 +1,34 @@
-import type { ACPEvent } from "./types.js";
+import type { SDKAssistantMessage, SDKMessage, SDKPartialAssistantMessage } from "@anthropic-ai/claude-agent-sdk";
+import type { AgentEvent } from "./types.js";
 
-interface ContentBlock {
-  type: string;
-  text?: string;
-}
-
-interface SessionUpdate {
-  sessionUpdate: string;
-  content?: ContentBlock;
-  title?: string;
-  kind?: string;
-  status?: string;
-  rawInput?: unknown;
-  rawOutput?: unknown;
-}
-
-interface SessionUpdateParams {
-  update?: SessionUpdate;
-}
-
-/** Translates ACP `session/update` notification payloads into internal ACPEvent values. */
+/** Translates Claude Agent SDK stream messages into internal AgentEvent values. */
 export class EventNormalizer {
-  normalizeUpdate(sessionId: string, params: SessionUpdateParams): ACPEvent | null {
-    const update = params?.update;
-    if (!update) {
-      return null;
+  /** Text token deltas, from `stream_event` messages (requires `includePartialMessages`). */
+  normalizePartial(sessionId: string, message: SDKPartialAssistantMessage): AgentEvent | null {
+    const event = message.event;
+    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+      return { type: "token", sessionId, text: event.delta.text };
     }
+    return null;
+  }
 
-    switch (update.sessionUpdate) {
-      case "agent_message_chunk":
-        if (update.content?.type === "text" && typeof update.content.text === "string") {
-          return { type: "token", sessionId, text: update.content.text };
-        }
-        return null;
-      case "tool_call":
-        return {
-          type: "tool_call",
-          sessionId,
-          toolName: update.title ?? update.kind ?? "tool",
-          input: update.rawInput,
-        };
-      case "tool_call_update":
-        if (update.status === "completed" || update.status === "failed") {
-          return {
-            type: "tool_result",
-            sessionId,
-            toolName: update.title ?? update.kind ?? "tool",
-            output: update.rawOutput,
-          };
-        }
-        return null;
-      default:
-        // user_message_chunk, agent_thought_chunk, plan(_update/_removed), available_commands_update,
-        // current_mode_update, config_option_update, session_info_update, usage_update — not surfaced to chat.
-        return null;
+  /** Tool calls, from full `assistant` messages (input is only complete once the block finishes streaming). */
+  normalizeAssistant(sessionId: string, message: SDKAssistantMessage): AgentEvent[] {
+    const events: AgentEvent[] = [];
+    for (const block of message.message.content) {
+      if (block.type === "tool_use") {
+        events.push({ type: "tool_call", sessionId, toolName: block.name, input: block.input });
+      }
     }
+    return events;
+  }
+
+  /** The turn's outcome, from the final `result` message. */
+  normalizeResult(sessionId: string, message: Extract<SDKMessage, { type: "result" }>): AgentEvent {
+    if (message.subtype !== "success" || message.is_error) {
+      const detail = message.subtype === "success" ? message.result : message.errors.join("; ");
+      return { type: "error", sessionId, message: detail || `Claude Agent SDK reported an error (${message.subtype})` };
+    }
+    return { type: "done", sessionId };
   }
 }

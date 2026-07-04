@@ -1,22 +1,22 @@
 # ROADMAP
 
-> Plan for building the ACP ↔ Mattermost bridge.
+> Plan for building the Claude Agent SDK ↔ Mattermost bridge.
 
 ## Phase 1 — Foundation
 
 - [x] Initialize Node.js + TypeScript project (tsconfig, package.json, ESLint)
-- [x] Define shared types (`Session`, `ACPEvent`, `ChannelMapping`)
+- [x] Define shared types (`Session`, `AgentEvent`, `ChannelMapping`)
 - [x] Implement `SessionRegistry` — in-memory `Map<channelId, SessionState>`
-- [x] Implement `EventNormalizer` — parse ACP NDJSON lines into typed events
+- [x] Implement `EventNormalizer` — parse Claude Agent SDK messages into typed events
 
-## Phase 2 — ACP Integration
+## Phase 2 — Claude Agent SDK Integration
 
-- [x] Implement `ACPProcessManager`
-  - [x] Spawn `claude-agent-acp` (from `@agentclientprotocol/claude-agent-acp`) via `child_process.spawn`
-  - [x] Pipe stdout/stderr and attach line-based NDJSON parser
-  - [x] Write messages to stdin
-  - [x] Handle process exit / crash → auto-restart with same sessionId
-  - [x] Graceful shutdown (SIGTERM → SIGKILL timeout)
+- [x] Implement `ClaudeAgentSessionManager`
+  - [x] Run `query()` from `@anthropic-ai/claude-agent-sdk` in-process, one turn per message (no child process to spawn/supervise)
+  - [x] Stream `stream_event` (token deltas), `assistant` (tool calls), and `result` (turn outcome) messages
+  - [x] Maintain per-channel continuity via `resume: session.claudeSessionId`, captured from the `system`/`init` message
+  - [x] Auto-approve tool permissions via `permissionMode: 'bypassPermissions'`
+  - [x] Per-turn response timeout, aborting the query via `AbortController`
 
 ## Phase 3 — Mattermost Integration
 
@@ -34,15 +34,14 @@
   - [x] Final flush on `done` / `error`
 - [x] Implement `MessageRouter`
   - [x] ~~Webhook endpoint (Express route)~~ — ingestion is the bot-token WebSocket listener from Phase 0, not a webhook; `MessageRouter` consumes its mention events directly
-  - [x] Resolve `channelId` → get/create ACP session
-  - [x] Forward message text to ACP stdin
+  - [x] Resolve `channelId` → get/create Claude Agent SDK session
+  - [x] Forward message text as a prompt
   - [x] Deduplicate (Mattermost `id` / timestamp check)
 
 ## Phase 5 — Reliability & Observability
 
 - [x] Structured logging (pino or winston)
 - [x] Health-check endpoint
-- [x] Backpressure handling (ACP stdout buffer monitoring)
 - [x] Metrics: active sessions, messages processed, error rate
 
 ## Phase 6 — Hardening
@@ -51,7 +50,7 @@
 - [x] Timeout enforcement per session
 - [x] Session cleanup / idle timeout
 - [x] Graceful shutdown draining all sessions
-- [x] Integration test with mocked Mattermost & ACP
+- [x] Integration test with mocked Mattermost & Claude Agent SDK
 
 ## Future
 

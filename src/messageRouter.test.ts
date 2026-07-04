@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MessageRouter } from "./messageRouter.js";
-import type { ACPProcessManager } from "./acpProcessManager.js";
+import type { ClaudeAgentSessionManager } from "./claudeAgentSessionManager.js";
 import type { MattermostPost } from "./mattermostClient.js";
 import type { SessionState } from "./types.js";
 
@@ -20,7 +20,6 @@ function fakeSession(): SessionState {
   return {
     sessionId: "sess-1",
     channelId: "chan-1",
-    process: {} as SessionState["process"],
     buffer: "stale",
     lastMessageId: "old-msg",
     createdAt: Date.now(),
@@ -28,21 +27,21 @@ function fakeSession(): SessionState {
   };
 }
 
-function fakeAcp(session: SessionState) {
+function fakeAgent(session: SessionState) {
   const prompts: Array<{ channelId: string; message: string }> = [];
-  const acp = {
+  const agent = {
     getOrCreate: async (_channelId: string) => session,
     prompt: async (channelId: string, message: string) => {
       prompts.push({ channelId, message });
     },
   };
-  return { acp: acp as unknown as ACPProcessManager, prompts };
+  return { agent: agent as unknown as ClaudeAgentSessionManager, prompts };
 }
 
-test("routes a new post to the ACP session and resets exchange state", async () => {
+test("routes a new post to the agent session and resets exchange state", async () => {
   const session = fakeSession();
-  const { acp, prompts } = fakeAcp(session);
-  const router = new MessageRouter(acp);
+  const { agent, prompts } = fakeAgent(session);
+  const router = new MessageRouter(agent);
 
   await router.route(fakePost({ id: "p1", message: "hi there" }));
 
@@ -54,8 +53,8 @@ test("routes a new post to the ACP session and resets exchange state", async () 
 
 test("threads the reply under root_id when the post is already in a thread", async () => {
   const session = fakeSession();
-  const { acp } = fakeAcp(session);
-  const router = new MessageRouter(acp);
+  const { agent } = fakeAgent(session);
+  const router = new MessageRouter(agent);
 
   await router.route(fakePost({ id: "p2", root_id: "root-1" }));
 
@@ -64,8 +63,8 @@ test("threads the reply under root_id when the post is already in a thread", asy
 
 test("ignores duplicate post ids", async () => {
   const session = fakeSession();
-  const { acp, prompts } = fakeAcp(session);
-  const router = new MessageRouter(acp);
+  const { agent, prompts } = fakeAgent(session);
+  const router = new MessageRouter(agent);
 
   const post = fakePost({ id: "dup-1" });
   await Promise.all([router.route(post), router.route(post)]);

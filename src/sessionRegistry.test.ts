@@ -7,7 +7,6 @@ function fakeSession(overrides: Partial<SessionState> = {}): SessionState {
   return {
     sessionId: "sess-1",
     channelId: "chan-1",
-    process: {} as SessionState["process"],
     buffer: "",
     createdAt: Date.now(),
     lastActivityAt: Date.now(),

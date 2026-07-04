@@ -1,7 +1,7 @@
 import { logger } from "./logger.js";
 import { metrics } from "./metrics.js";
 import type { MattermostClient } from "./mattermostClient.js";
-import type { ACPEvent, SessionState } from "./types.js";
+import type { AgentEvent, SessionState } from "./types.js";
 
 const FLUSH_INTERVAL_MS = 300;
 // Conservative cutoff under Mattermost's ~16k post limit; also caps how much
@@ -14,7 +14,7 @@ export class StreamProcessor {
 
   constructor(private readonly mattermost: MattermostClient) {}
 
-  handleEvent(session: SessionState, event: ACPEvent): void {
+  handleEvent(session: SessionState, event: AgentEvent): void {
     switch (event.type) {
       case "token":
         session.buffer += event.text;

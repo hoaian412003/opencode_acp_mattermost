@@ -1,19 +1,19 @@
 import { logger } from "./logger.js";
 import { metrics } from "./metrics.js";
-import type { ACPProcessManager } from "./acpProcessManager.js";
+import type { ClaudeAgentSessionManager } from "./claudeAgentSessionManager.js";
 import type { MattermostPost } from "./mattermostClient.js";
 
 const SEEN_POST_LIMIT = 500;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_MESSAGES = 20;
 
-/** Resolves incoming Mattermost posts to an ACP session and forwards them to stdin. */
+/** Resolves incoming Mattermost posts to a Claude Agent SDK session and forwards them as prompts. */
 export class MessageRouter {
   private readonly seenPostIds: string[] = [];
   private readonly seenPostIdSet = new Set<string>();
   private readonly channelMessageTimestamps = new Map<string, number[]>();
 
-  constructor(private readonly acp: ACPProcessManager) {}
+  constructor(private readonly agent: ClaudeAgentSessionManager) {}
 
   async route(post: MattermostPost): Promise<void> {
     if (this.isDuplicate(post.id)) {
@@ -25,13 +25,13 @@ export class MessageRouter {
       return;
     }
 
-    const session = await this.acp.getOrCreate(post.channel_id);
+    const session = await this.agent.getOrCreate(post.channel_id);
     session.rootId = post.root_id || post.id;
     session.buffer = "";
     session.lastMessageId = undefined;
 
     metrics.messagesProcessed++;
-    await this.acp.prompt(post.channel_id, post.message);
+    await this.agent.prompt(post.channel_id, post.message);
   }
 
   private isDuplicate(postId: string): boolean {
